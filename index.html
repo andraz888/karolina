@@ -3,125 +3,209 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title> How much do you know about major spyware technology? </title>
+<title>Demo: Simulated Lock Screen (Educational)</title>
 <style>
   :root {
-    --bg: #0f1724;
-    --panel: #0b1220;
-    --accent: #ff4d4f;
+    --bg: #081024;
+    --panel: rgba(0,0,0,0.36);
+    --accent: #ff5b5b;
     --text: #e6eef8;
   }
-  html,body { height: 100%; margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: var(--bg); color: var(--text); }
-  .content { padding: 18px; max-width:800px; margin: 20px auto; }
-  .big-btn { display:inline-block; padding:10px 16px; border-radius:8px; background:#2b6cb0; color:white; text-decoration:none; }
+  html,body { height:100%; margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:var(--bg); color:var(--text); }
+  .content { padding:18px; max-width:900px; margin:22px auto; }
+  .big-btn { display:inline-block; padding:12px 18px; border-radius:10px; background:#2563eb; color:white; text-decoration:none; font-weight:600; border:none; }
   /* Overlay lock screen */
   .overlay {
     position: fixed;
     inset: 0;
-    background: linear-gradient(180deg, rgba(10,12,20,0.98), rgba(12,15,22,0.98));
+    background: linear-gradient(180deg, rgba(6,8,15,0.98), rgba(8,10,18,0.98));
     display: none;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    z-index: 9999;
+    z-index: 99999;
     text-align:center;
     padding: 24px;
+    -webkit-tap-highlight-color: transparent;
   }
   .overlay.active { display:flex; }
-  .box { max-width:420px; width:100%; background: rgba(0,0,0,0.35); border-radius:12px; padding:22px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-  h1 { margin: 0 0 10px 0; font-size: 22px; }
-  p { margin:0 0 12px 0; color: #dfe9fb; }
-  .count { font-size: 36px; font-weight:700; color: var(--accent); margin: 10px 0 18px; }
+  .box { max-width:460px; width:100%; background: var(--panel); border-radius:14px; padding:26px; box-shadow: 0 18px 40px rgba(0,0,0,0.6); }
+  h1 { margin:0 0 10px 0; font-size:22px; }
+  p { margin:0 0 12px 0; color:#dfe9fb; }
+  .count { font-size:46px; font-weight:700; color: var(--accent); margin: 14px 0 20px; letter-spacing:1px; }
   .unlock-btn {
-    padding: 10px 16px;
-    border-radius:8px;
-    background: #22c55e;
+    padding: 12px 18px;
+    border-radius:10px;
+    background: #16a34a;
     color: white;
     border: none;
     font-size:16px;
+    font-weight:600;
   }
   .small { font-size:13px; color:#b8c6df; margin-top:12px; }
   /* Prevent scrolling while overlay active */
-  body.locked { overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-overflow-scrolling:none; }
+  body.locked { overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-overflow-scrolling: none; }
+  /* subtle fullscreen hint for browsers that support it */
+  .hint { margin-top:10px; font-size:13px; color:#9fb3d8; }
 </style>
 </head>
 <body>
   <div class="content">
-    <h2>How much do you know about major spyware technology?</h2>
-    <p> Press the bottom to start the quiz. </p>
-    <button id="startDemo" class="big-btn"> Let't go! </button>
-
+      <h2>How much do you know about major spyware technology?</h2>
+    <p> Press the button to start the quiz. </p>
+    <button id="startDemo" class="big-btn">Let’s go!</button>
   </div>
 
-  <div class="overlay" id="overlay">
+  <div class="overlay" id="overlay" aria-hidden="true">
     <div class="box" role="dialog" aria-modal="true" aria-label="Simulated lock screen">
       <h1>Your phone has been hacked.</h1>
-      <p>All apps locked. </p>
+      <p>All apps locked.</p>
       <div class="count" id="countdown">300</div>
-      
-      <div class="small">To unlock contact us.</div>
+      <div class="small">To unlock contact us. (This is an educational simulation.)</div>
     </div>
   </div>
 
 <script>
 (function(){
+  // Config
+  const DEMO_SECONDS = 300; // change to any number of seconds
+  // Elements
   const overlay = document.getElementById('overlay');
   const startBtn = document.getElementById('startDemo');
   const unlockBtn = document.getElementById('unlock');
   const countdownEl = document.getElementById('countdown');
+
+  // State
   let timer = null;
-  let remaining = 300;
+  let remaining = DEMO_SECONDS;
+  let active = false;
+
+  // Helpers to disable “inside-browser” navigation / reload
+  function pushBlockState() {
+    try {
+      history.pushState({demoLocked:true}, '');
+    } catch(e){}
+  }
 
   function showOverlay() {
-    // Display overlay and "lock" interactions on the page (only on browser)
+    if (active) return;
+    active = true;
     overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
     document.body.classList.add('locked');
-    remaining = 300;
-    countdownEl.textContent = remaining;
-    // prevent back navigation on some browsers by pushing state (non-malicious, reversible)
-    history.pushState({demoLocked:true}, '');
+
+    // initialize countdown
+    remaining = DEMO_SECONDS;
+    // show formatted time
+    if (remaining >= 60) {
+      const mm = Math.floor(remaining / 60);
+      const ss = remaining % 60;
+      countdownEl.textContent = `${mm}:${String(ss).padStart(2,'0')}`;
+    } else {
+      countdownEl.textContent = remaining;
+    }
+
+    // push a state so Back doesn't immediately leave
+    pushBlockState();
+    pushBlockState();
+    pushBlockState();
+
+    // start timer
     timer = setInterval(() => {
       remaining--;
-      countdownEl.textContent = remaining;
+      if (remaining >= 60) {
+        const mm = Math.floor(remaining / 60);
+        const ss = remaining % 60;
+        countdownEl.textContent = `${mm}:${String(ss).padStart(2,'0')}`;
+      } else {
+        countdownEl.textContent = remaining;
+      }
       if (remaining <= 0) {
         clearInterval(timer);
-        // auto-expire to be safe
         hideOverlay();
-        alert('Demo auto-unlocked (safety timeout).');
+        try { alert('Demo auto-unlocked (safety timeout).'); } catch(e){}
       }
     }, 1000);
   }
 
   function hideOverlay() {
+    if (!active) return;
+    active = false;
     overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('locked');
     clearInterval(timer);
-    // restore history
-    try { if (history.state && history.state.demoLocked) history.back(); } catch(e){}
+    timer = null;
+    remaining = DEMO_SECONDS;
+
+    try {
+      if (history.state && history.state.demoLocked) history.back();
+    } catch(e){}
   }
 
-  // Prevent clicks from reaching elements behind overlay
-  overlay.addEventListener('touchstart', e => e.stopPropagation(), {passive:false});
-  overlay.addEventListener('touchmove', e => e.stopPropagation(), {passive:false});
-  overlay.addEventListener('click', e => e.stopPropagation());
-
-  startBtn.addEventListener('click', showOverlay);
-  unlockBtn.addEventListener('click', hideOverlay);
-
-  // If user hits back button while demo is active, ensure overlay closes
+  // Intercept Back / popstate while overlay active
   window.addEventListener('popstate', (ev) => {
-    if (!history.state || !history.state.demoLocked) {
-      // no special state -> just ensure unlocked
+    if (active) {
+      pushBlockState();
+    }
+  });
+
+  // Prevent leaving the page (close/refresh) while locked — shows browser confirmation
+  window.addEventListener('beforeunload', (e) => {
+    if (active) {
+      const message = 'Demo is active — are you sure you want to leave?';
+      e.preventDefault();
+      e.returnValue = message;
+      return message;
+    }
+  });
+
+  // Block common keyboard shortcuts while active (F5, Ctrl/Cmd+R, Ctrl+W, Ctrl+Shift+W)
+  window.addEventListener('keydown', (e) => {
+    if (!active) return;
+    const key = e.key;
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (key === 'F5') { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (ctrl && (key === 'r' || key === 'R')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (ctrl && (key === 'w' || key === 'W')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.ctrlKey && e.shiftKey && (key === 'W' || key === 'w')) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, {capture: true});
+
+  // Prevent touch/scroll interactions from reaching the page behind the overlay
+  overlay.addEventListener('touchstart', (e) => { if (active) e.preventDefault(); }, {passive:false});
+  overlay.addEventListener('touchmove', (e) => { if (active) e.preventDefault(); }, {passive:false});
+  overlay.addEventListener('touchend', (e) => { if (active) e.preventDefault(); }, {passive:false});
+  overlay.addEventListener('wheel', (e) => { if (active) e.preventDefault(); }, {passive:false});
+
+  // If user navigates away (switches app) and returns, keep overlay active so they still see the demo
+  document.addEventListener('visibilitychange', () => {
+    if (active && !document.hidden) {
+      overlay.classList.add('active');
+    }
+  });
+
+  // only attach unlock listener if the button exists
+  if (unlockBtn) {
+    unlockBtn.addEventListener('click', hideOverlay);
+  }
+
+  // start demo only when user explicitly taps (to satisfy mobile/gesture requirements)
+  if (startBtn) {
+    startBtn.addEventListener('click', showOverlay);
+  }
+
+  // Accessibility: allow ESC to close if active
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && active) {
       hideOverlay();
     }
   });
 
-  // Accessibility: allow ESC to close
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && overlay.classList.contains('active')) {
-      hideOverlay();
-    }
-  });
+  // Extra safety: if something goes wrong, auto-unlock after 2x DEMO_SECONDS (fallback)
+  setTimeout(() => {
+    if (active) hideOverlay();
+  }, DEMO_SECONDS * 2000);
+
 })();
 </script>
 </body>
