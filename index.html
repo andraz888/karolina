@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Demo: Simulated Lock Screen (Educational)</title>
+<style>
+  :root {
+    --bg: #0f1724;
+    --panel: #0b1220;
+    --accent: #ff4d4f;
+    --text: #e6eef8;
+  }
+  html,body { height: 100%; margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: var(--bg); color: var(--text); }
+  .content { padding: 18px; max-width:800px; margin: 20px auto; }
+  .big-btn { display:inline-block; padding:10px 16px; border-radius:8px; background:#2b6cb0; color:white; text-decoration:none; }
+  /* Overlay lock screen */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10,12,20,0.98), rgba(12,15,22,0.98));
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    text-align:center;
+    padding: 24px;
+  }
+  .overlay.active { display:flex; }
+  .box { max-width:420px; width:100%; background: rgba(0,0,0,0.35); border-radius:12px; padding:22px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  h1 { margin: 0 0 10px 0; font-size: 22px; }
+  p { margin:0 0 12px 0; color: #dfe9fb; }
+  .count { font-size: 36px; font-weight:700; color: var(--accent); margin: 10px 0 18px; }
+  .unlock-btn {
+    padding: 10px 16px;
+    border-radius:8px;
+    background: #22c55e;
+    color: white;
+    border: none;
+    font-size:16px;
+  }
+  .small { font-size:13px; color:#b8c6df; margin-top:12px; }
+  /* Prevent scrolling while overlay active */
+  body.locked { overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-overflow-scrolling:none; }
+</style>
+</head>
+<body>
+  <div class="content">
+    <h2>Educational demo: simulated phone lock screen</h2>
+    <p>Press the button below (only on a device you own or with permission) to open a simulated “locked” screen. This is just a web page overlay — it does not install anything, does not access files, and can be dismissed with the Unlock button.</p>
+    <button id="startDemo" class="big-btn">Open simulated lock</button>
+    <p style="margin-top:12px;color:#9fb3d8;">Tip: When you host this page, you can create a QR code to open it on a phone quickly.</p>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="box" role="dialog" aria-modal="true" aria-label="Simulated lock screen">
+      <h1>Device locked</h1>
+      <p>All apps locked. For safety demonstration only.</p>
+      <div class="count" id="countdown">60</div>
+      <button id="unlock" class="unlock-btn">Unlock (Demo)</button>
+      <div class="small">This is a harmless simulation. Press Unlock to return to normal.</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('startDemo');
+  const unlockBtn = document.getElementById('unlock');
+  const countdownEl = document.getElementById('countdown');
+  let timer = null;
+  let remaining = 60;
+
+  function showOverlay() {
+    // Display overlay and "lock" interactions on the page (only on browser)
+    overlay.classList.add('active');
+    document.body.classList.add('locked');
+    remaining = 60;
+    countdownEl.textContent = remaining;
+    // prevent back navigation on some browsers by pushing state (non-malicious, reversible)
+    history.pushState({demoLocked:true}, '');
+    timer = setInterval(() => {
+      remaining--;
+      countdownEl.textContent = remaining;
+      if (remaining <= 0) {
+        clearInterval(timer);
+        // auto-expire to be safe
+        hideOverlay();
+        alert('Demo auto-unlocked (safety timeout).');
+      }
+    }, 1000);
+  }
+
+  function hideOverlay() {
+    overlay.classList.remove('active');
+    document.body.classList.remove('locked');
+    clearInterval(timer);
+    // restore history
+    try { if (history.state && history.state.demoLocked) history.back(); } catch(e){}
+  }
+
+  // Prevent clicks from reaching elements behind overlay
+  overlay.addEventListener('touchstart', e => e.stopPropagation(), {passive:false});
+  overlay.addEventListener('touchmove', e => e.stopPropagation(), {passive:false});
+  overlay.addEventListener('click', e => e.stopPropagation());
+
+  startBtn.addEventListener('click', showOverlay);
+  unlockBtn.addEventListener('click', hideOverlay);
+
+  // If user hits back button while demo is active, ensure overlay closes
+  window.addEventListener('popstate', (ev) => {
+    if (!history.state || !history.state.demoLocked) {
+      // no special state -> just ensure unlocked
+      hideOverlay();
+    }
+  });
+
+  // Accessibility: allow ESC to close
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('active')) {
+      hideOverlay();
+    }
+  });
+})();
+</script>
+</body>
+</html>
