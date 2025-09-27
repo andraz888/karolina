@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Demo: Simulated Lock Screen (Educational)</title>
+<title> How much do you know about major spyware technology? </title>
 <style>
   :root {
     --bg: #0f1724;
@@ -47,19 +47,19 @@
 </head>
 <body>
   <div class="content">
-    <h2>Educational demo: simulated phone lock screen</h2>
-    <p>Press the button below (only on a device you own or with permission) to open a simulated “locked” screen. This is just a web page overlay — it does not install anything, does not access files, and can be dismissed with the Unlock button.</p>
-    <button id="startDemo" class="big-btn">Open simulated lock</button>
-    <p style="margin-top:12px;color:#9fb3d8;">Tip: When you host this page, you can create a QR code to open it on a phone quickly.</p>
+    <h2>How much do you know about major spyware technology?</h2>
+    <p> Press the bottom to start the quiz. </p>
+    <button id="startDemo" class="big-btn"> Let't go! </button>
+
   </div>
 
   <div class="overlay" id="overlay">
     <div class="box" role="dialog" aria-modal="true" aria-label="Simulated lock screen">
-      <h1>Device locked</h1>
-      <p>All apps locked. For safety demonstration only.</p>
-      <div class="count" id="countdown">60</div>
-      <button id="unlock" class="unlock-btn">Unlock (Demo)</button>
-      <div class="small">This is a harmless simulation. Press Unlock to return to normal.</div>
+      <h1>Your phone has been hacked.</h1>
+      <p>All apps locked. </p>
+      <div class="count" id="countdown">300</div>
+      
+      <div class="small">To unlock contact us.</div>
     </div>
   </div>
 
@@ -70,13 +70,13 @@
   const unlockBtn = document.getElementById('unlock');
   const countdownEl = document.getElementById('countdown');
   let timer = null;
-  let remaining = 60;
+  let remaining = 300;
 
   function showOverlay() {
     // Display overlay and "lock" interactions on the page (only on browser)
     overlay.classList.add('active');
     document.body.classList.add('locked');
-    remaining = 60;
+    remaining = 300;
     countdownEl.textContent = remaining;
     // prevent back navigation on some browsers by pushing state (non-malicious, reversible)
     history.pushState({demoLocked:true}, '');
